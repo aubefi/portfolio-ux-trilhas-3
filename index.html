@@ -18,18 +18,21 @@
     />
     <style>
       :root {
-        --bg: #0f1115;
-        --surface: #161920;
-        --surface-hover: #1c2029;
+        --bg: #0d0f13;
+        --surface: #14171e;
+        --surface-elevated: #1a1e27;
         --border: rgba(255, 255, 255, 0.08);
         --border-strong: rgba(255, 255, 255, 0.16);
-        --text: #f3f4f6;
-        --text-soft: #a1a8b5;
-        --text-muted: #707887;
+        --inner-light: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --text: #f3f5f8;
+        --text-soft: #a1a9b8;
+        --text-muted: #6e7788;
         --accent: #f5c518;
         --accent-hover: #ffd43b;
         --accent-soft: rgba(245, 197, 24, 0.1);
+        --accent-glow: rgba(245, 197, 24, 0.22);
         --radius: 14px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       * {
@@ -48,12 +51,13 @@
         font-size: 1rem;
         line-height: 1.7;
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
       }
 
       h1, h2, h3, h4 {
         font-family: "Plus Jakarta Sans", system-ui, sans-serif;
         margin: 0;
-        line-height: 1.18;
+        line-height: 1.16;
         letter-spacing: -0.025em;
         color: var(--text);
       }
@@ -72,10 +76,36 @@
         color: inherit;
       }
 
+      button {
+        font: inherit;
+      }
+
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+
       .container {
         max-width: 980px;
         margin: 0 auto;
         padding: 0 1.5rem;
+      }
+
+      /* ---------- Reading Progress Bar ---------- */
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        z-index: 90;
+        background: linear-gradient(90deg, var(--accent), #ffe580);
+        transform-origin: left center;
+        transform: scaleX(0);
+        pointer-events: none;
+        box-shadow: 0 0 10px var(--accent-glow);
       }
 
       /* ---------- Header ---------- */
@@ -83,9 +113,11 @@
         position: sticky;
         top: 0;
         z-index: 50;
-        background: rgba(15, 17, 21, 0.85);
-        backdrop-filter: blur(12px);
+        background: rgba(13, 15, 19, 0.8);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         border-bottom: 1px solid var(--border);
+        transition: background 0.25s ease;
       }
 
       .header-inner {
@@ -101,6 +133,17 @@
         font-size: 1rem;
         text-decoration: none;
         letter-spacing: -0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .logo-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 10px rgba(245, 197, 24, 0.7);
       }
 
       .logo span {
@@ -111,45 +154,112 @@
       .nav {
         display: flex;
         align-items: center;
-        gap: 1.75rem;
+        gap: 0.35rem;
       }
 
       .nav a {
+        position: relative;
         text-decoration: none;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         font-weight: 500;
         color: var(--text-soft);
-        transition: color 0.15s ease;
+        padding: 0.45rem 0.85rem;
+        border-radius: 8px;
+        transition: color 0.18s ease, background 0.18s ease;
       }
 
       .nav a:hover {
         color: var(--text);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .nav a.active {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .nav a.active::after {
+        content: "";
+        position: absolute;
+        left: 0.85rem;
+        right: 0.85rem;
+        bottom: 4px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--accent);
       }
 
       /* ---------- Hero ---------- */
       .hero {
-        padding: 6.5rem 0 5.5rem;
+        position: relative;
+        padding: 6.75rem 0 5.75rem;
         border-bottom: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: -140px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 780px;
+        height: 420px;
+        background: radial-gradient(ellipse at center, rgba(245, 197, 24, 0.085) 0%, transparent 68%);
+        pointer-events: none;
+      }
+
+      .hero .container {
+        position: relative;
+        z-index: 1;
       }
 
       .eyebrow {
-        display: inline-block;
-        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.82rem;
         font-weight: 600;
         color: var(--accent);
-        margin-bottom: 1.1rem;
+        background: var(--accent-soft);
+        border: 1px solid rgba(245, 197, 24, 0.22);
+        padding: 0.34rem 0.85rem;
+        border-radius: 999px;
+        margin-bottom: 1.35rem;
+      }
+
+      .eyebrow-pulse {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.65);
+        animation: softPulse 2.4s infinite;
+      }
+
+      @keyframes softPulse {
+        0% { box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.55); }
+        70% { box-shadow: 0 0 0 7px rgba(245, 197, 24, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(245, 197, 24, 0); }
       }
 
       .hero h1 {
-        font-size: clamp(2.4rem, 5.5vw, 3.85rem);
+        font-size: clamp(2.45rem, 5.6vw, 3.95rem);
         font-weight: 800;
         max-width: 17ch;
       }
 
+      .hero h1 .hl {
+        background: linear-gradient(120deg, #ffffff 35%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
       .hero-lead {
-        margin-top: 1.4rem;
+        margin-top: 1.45rem;
         font-size: 1.12rem;
-        line-height: 1.7;
+        line-height: 1.72;
         max-width: 58ch;
         color: var(--text-soft);
       }
@@ -158,41 +268,88 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 1rem;
-        margin-top: 2.25rem;
+        gap: 0.9rem;
+        margin-top: 2.35rem;
       }
 
+      /* Hero entrance stagger */
+      .hero-enter {
+        opacity: 0;
+        transform: translateY(14px);
+        animation: heroIn 0.65s var(--ease) forwards;
+      }
+      .hero-enter.d1 { animation-delay: 0.04s; }
+      .hero-enter.d2 { animation-delay: 0.12s; }
+      .hero-enter.d3 { animation-delay: 0.2s; }
+      .hero-enter.d4 { animation-delay: 0.28s; }
+
+      @keyframes heroIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ---------- Tactile Buttons ---------- */
       .btn {
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
         padding: 0.82rem 1.45rem;
         border-radius: 10px;
-        font-size: 0.95rem;
+        font-size: 0.94rem;
         font-weight: 600;
         text-decoration: none;
-        transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition:
+          background 0.18s var(--ease),
+          border-color 0.18s var(--ease),
+          transform 0.16s var(--ease),
+          box-shadow 0.22s var(--ease),
+          color 0.18s ease;
+      }
+
+      .btn:active {
+        transform: translateY(0) scale(0.975);
+      }
+
+      .btn .ico-arrow {
+        display: inline-block;
+        transition: transform 0.2s var(--ease);
+      }
+
+      .btn:hover .ico-arrow.right {
+        transform: translateX(3px);
+      }
+
+      .btn:hover .ico-arrow.diag {
+        transform: translate(2px, -2px);
       }
 
       .btn-primary {
         background: var(--accent);
-        color: #0f1115;
+        color: #0d0f13;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 8px 24px rgba(245, 197, 24, 0.16);
       }
 
       .btn-primary:hover {
         background: var(--accent-hover);
-        transform: translateY(-1px);
+        transform: translateY(-2px);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 12px 28px rgba(245, 197, 24, 0.24);
       }
 
       .btn-ghost {
         color: var(--text);
-        border: 1px solid var(--border-strong);
-        background: transparent;
+        border-color: var(--border-strong);
+        background: rgba(255, 255, 255, 0.02);
+        box-shadow: var(--inner-light);
       }
 
       .btn-ghost:hover {
-        border-color: var(--text-soft);
-        background: var(--surface);
+        border-color: rgba(255, 255, 255, 0.28);
+        background: var(--surface-elevated);
+        transform: translateY(-2px);
       }
 
       /* ---------- Sections ---------- */
@@ -207,17 +364,17 @@
       }
 
       .section-label {
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.09em;
         color: var(--accent);
         margin-bottom: 0.65rem;
         display: block;
       }
 
       .section-title {
-        font-size: clamp(1.75rem, 3.6vw, 2.4rem);
+        font-size: clamp(1.75rem, 3.6vw, 2.45rem);
         font-weight: 700;
       }
 
@@ -225,6 +382,44 @@
         margin-top: 0.75rem;
         max-width: 60ch;
         font-size: 1.03rem;
+      }
+
+      /* ---------- Interactive Spotlight Surface ---------- */
+      .glow-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--inner-light);
+        overflow: hidden;
+        transition:
+          border-color 0.22s var(--ease),
+          transform 0.22s var(--ease),
+          background 0.22s var(--ease),
+          box-shadow 0.22s var(--ease);
+      }
+
+      .glow-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          380px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(245, 197, 24, 0.09),
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        pointer-events: none;
+      }
+
+      .glow-card:hover::before {
+        opacity: 1;
+      }
+
+      .glow-card > * {
+        position: relative;
+        z-index: 1;
       }
 
       /* ---------- Project Overview Cards ---------- */
@@ -239,41 +434,66 @@
         display: flex;
         flex-direction: column;
         padding: 2rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
         text-decoration: none;
-        transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
       }
 
       .project-card:hover {
-        border-color: var(--border-strong);
-        background: var(--surface-hover);
-        transform: translateY(-2px);
+        border-color: rgba(245, 197, 24, 0.35);
+        background: var(--surface-elevated);
+        transform: translateY(-4px);
+        box-shadow: var(--inner-light), 0 18px 40px rgba(0, 0, 0, 0.38);
       }
 
       .project-meta {
         font-size: 0.82rem;
         font-weight: 500;
         color: var(--text-muted);
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.8rem;
       }
 
       .project-card h3 {
-        font-size: 1.45rem;
+        font-size: 1.5rem;
         margin-bottom: 0.65rem;
       }
 
       .project-card p {
         font-size: 0.96rem;
+        margin-bottom: 1.35rem;
+      }
+
+      .card-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
         margin-bottom: 1.5rem;
+      }
+
+      .card-pills span {
+        font-size: 0.78rem;
+        color: var(--text-soft);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        padding: 0.24rem 0.62rem;
+        border-radius: 999px;
       }
 
       .project-link {
         margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
         font-size: 0.92rem;
         font-weight: 600;
         color: var(--accent);
+      }
+
+      .project-link .arrow {
+        display: inline-block;
+        transition: transform 0.22s var(--ease);
+      }
+
+      .project-card:hover .project-link .arrow {
+        transform: translateX(5px);
       }
 
       /* ---------- Case Study Editorial Layout ---------- */
@@ -284,7 +504,7 @@
       }
 
       .case-header h2 {
-        font-size: clamp(2rem, 4.5vw, 3rem);
+        font-size: clamp(2rem, 4.5vw, 3.05rem);
         font-weight: 800;
       }
 
@@ -305,9 +525,9 @@
 
       .info-col span {
         display: block;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.07em;
         color: var(--text-muted);
         margin-bottom: 0.3rem;
       }
@@ -344,27 +564,30 @@
         gap: 2.25rem;
       }
 
-      /* Clean Metrics */
+      /* Metrics */
       .metrics {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1.25rem;
+        gap: 1.2rem;
         margin-top: 1.75rem;
       }
 
       .metric {
-        padding: 1.35rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
+        padding: 1.4rem;
+      }
+
+      .metric:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-2px);
       }
 
       .metric-num {
         font-family: "Plus Jakarta Sans", sans-serif;
-        font-size: 2rem;
+        font-size: 2.1rem;
         font-weight: 800;
         color: var(--accent);
-        line-height: 1.1;
+        line-height: 1.08;
+        font-variant-numeric: tabular-nums;
       }
 
       .metric p {
@@ -382,10 +605,11 @@
       }
 
       .persona {
-        padding: 1.6rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
+        padding: 1.65rem;
+      }
+
+      .persona:hover {
+        border-color: var(--border-strong);
       }
 
       .persona h4 {
@@ -407,7 +631,7 @@
         font-style: italic;
       }
 
-      /* Decisions List (clean, no clutter) */
+      /* Decisions */
       .decisions {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -415,12 +639,22 @@
         margin-top: 1.5rem;
       }
 
+      .decision-item {
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        transition: border-color 0.2s ease;
+      }
+
+      .decision-item:hover {
+        border-top-color: rgba(245, 197, 24, 0.45);
+      }
+
       .decision-item .step-num {
         font-family: "Plus Jakarta Sans", sans-serif;
         font-size: 0.82rem;
         font-weight: 700;
         color: var(--accent);
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.45rem;
         display: block;
       }
 
@@ -433,7 +667,7 @@
         font-size: 0.94rem;
       }
 
-      /* Visual Showcase (Real Prints) */
+      /* Visual Showcase */
       .figure-stack {
         display: grid;
         gap: 2rem;
@@ -445,7 +679,14 @@
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
+        box-shadow: var(--inner-light);
         overflow: hidden;
+        transition: border-color 0.22s ease, box-shadow 0.25s ease;
+      }
+
+      .figure-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: var(--inner-light), 0 18px 42px rgba(0, 0, 0, 0.35);
       }
 
       .figure-top {
@@ -461,14 +702,29 @@
         font-size: 0.95rem;
       }
 
-      .figure-top span {
-        font-size: 0.82rem;
-        color: var(--text-muted);
+      .zoom-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        color: var(--text-soft);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        padding: 0.24rem 0.65rem;
+        border-radius: 999px;
+        transition: border-color 0.18s ease, color 0.18s ease;
+      }
+
+      .figure-card:hover .zoom-pill {
+        border-color: rgba(245, 197, 24, 0.4);
+        color: var(--accent);
       }
 
       .figure-media {
+        position: relative;
         padding: 1.25rem;
-        background: #1a1d24;
+        background: #181b22;
+        overflow: hidden;
       }
 
       .figure-media img {
@@ -477,11 +733,11 @@
         height: auto;
         border-radius: 8px;
         cursor: zoom-in;
-        transition: opacity 0.15s ease;
+        transition: transform 0.35s var(--ease), opacity 0.2s ease;
       }
 
       .figure-media img:hover {
-        opacity: 0.94;
+        transform: scale(1.012);
       }
 
       .img-fallback {
@@ -503,9 +759,6 @@
       .callout {
         margin-top: 2rem;
         padding: 1.5rem 1.75rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -523,7 +776,7 @@
         font-size: 0.92rem;
       }
 
-      /* Lists & Quote */
+      /* Lists & HMW */
       .clean-list {
         margin: 0.75rem 0 0;
         padding-left: 1.2rem;
@@ -536,17 +789,17 @@
       .hmw {
         margin: 2.25rem 0;
         padding: 1.75rem 2rem;
-        background: var(--accent-soft);
+        background: linear-gradient(120deg, rgba(245, 197, 24, 0.1), rgba(245, 197, 24, 0.02));
         border-left: 3px solid var(--accent);
         border-radius: 0 var(--radius) var(--radius) 0;
       }
 
       .hmw span {
         display: block;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.07em;
         color: var(--accent);
         margin-bottom: 0.5rem;
       }
@@ -556,10 +809,10 @@
         font-size: clamp(1.12rem, 2.4vw, 1.38rem);
         font-weight: 600;
         color: var(--text);
-        line-height: 1.4;
+        line-height: 1.42;
       }
 
-      /* Interviews grid (Case 2) */
+      /* Interviews */
       .interviews {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -569,9 +822,10 @@
 
       .interview-card {
         padding: 1.35rem 1.5rem;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
+      }
+
+      .interview-card:hover {
+        border-color: var(--border-strong);
       }
 
       .interview-card h4 {
@@ -601,18 +855,25 @@
         color: var(--text-soft);
         background: var(--surface);
         border: 1px solid var(--border);
-        padding: 0.4rem 0.85rem;
+        padding: 0.42rem 0.9rem;
         border-radius: 999px;
+        transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s var(--ease);
+      }
+
+      .skills-list span:hover {
+        border-color: rgba(245, 197, 24, 0.4);
+        color: var(--text);
+        transform: translateY(-2px);
       }
 
       /* Footer */
       .footer {
-        padding: 5rem 0 4rem;
+        padding: 5.25rem 0 4rem;
         border-top: 1px solid var(--border);
       }
 
       .footer h2 {
-        font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+        font-size: clamp(1.7rem, 3.5vw, 2.35rem);
       }
 
       .footer-lead {
@@ -623,7 +884,7 @@
       .footer-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.85rem;
+        gap: 0.8rem;
         margin-top: 2rem;
       }
 
@@ -639,21 +900,38 @@
         color: var(--text-muted);
       }
 
-      /* Lightbox */
+      /* ---------- Scroll Reveal ---------- */
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+      }
+
+      .reveal.pending {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      /* ---------- Lightbox ---------- */
       .lightbox {
         position: fixed;
         inset: 0;
-        z-index: 100;
-        background: rgba(8, 10, 14, 0.92);
-        backdrop-filter: blur(6px);
-        display: none;
+        z-index: 120;
+        background: rgba(7, 9, 13, 0.9);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
         align-items: center;
         justify-content: center;
         padding: 1.5rem;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.24s var(--ease), visibility 0.24s ease;
       }
 
       .lightbox.open {
-        display: flex;
+        opacity: 1;
+        visibility: visible;
       }
 
       .lightbox-content {
@@ -662,6 +940,12 @@
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
+        transform: scale(0.96);
+        transition: transform 0.28s var(--ease);
+      }
+
+      .lightbox.open .lightbox-content {
+        transform: scale(1);
       }
 
       .lightbox-bar {
@@ -673,20 +957,29 @@
         color: var(--text-soft);
       }
 
-      .lightbox-close {
+      .lightbox-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: none;
+      }
+
+      .lb-btn {
         background: var(--surface);
         color: var(--text);
         border: 1px solid var(--border-strong);
         border-radius: 8px;
-        padding: 0.4rem 0.85rem;
-        font: inherit;
-        font-size: 0.85rem;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.84rem;
+        font-weight: 500;
         cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
       }
 
-      .lightbox-close:hover {
+      .lb-btn:hover {
         border-color: var(--accent);
         color: var(--accent);
+        background: var(--surface-elevated);
       }
 
       .lightbox-content img {
@@ -694,12 +987,84 @@
         max-height: 80vh;
         border-radius: 10px;
         border: 1px solid var(--border-strong);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       }
 
-      /* Responsive */
+      /* ---------- Toast Notification ---------- */
+      .toast {
+        position: fixed;
+        bottom: 1.75rem;
+        left: 50%;
+        transform: translate(-50%, 16px);
+        z-index: 140;
+        background: var(--surface-elevated);
+        color: var(--text);
+        border: 1px solid rgba(245, 197, 24, 0.4);
+        border-radius: 999px;
+        padding: 0.65rem 1.2rem;
+        font-size: 0.88rem;
+        font-weight: 500;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.24s var(--ease), transform 0.28s var(--ease);
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      /* ---------- Floating Back-to-Top ---------- */
+      .to-top {
+        position: fixed;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        z-index: 80;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--border-strong);
+        background: rgba(20, 23, 30, 0.9);
+        backdrop-filter: blur(8px);
+        color: var(--text-soft);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: opacity 0.22s ease, transform 0.22s var(--ease), visibility 0.22s ease, border-color 0.18s ease, color 0.18s ease;
+      }
+
+      .to-top.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .to-top:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateY(-2px);
+      }
+
+      /* ---------- Reduced Motion ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .hero-enter, .reveal, .reveal.pending {
+          opacity: 1 !important;
+          transform: none !important;
+          animation: none !important;
+          transition: none !important;
+        }
+        .eyebrow-pulse { animation: none; }
+      }
+
+      /* ---------- Responsive ---------- */
       @media (max-width: 780px) {
         .hero {
-          padding: 4.25rem 0 3.75rem;
+          padding: 4.5rem 0 3.75rem;
         }
         .section {
           padding: 3.75rem 0;
@@ -713,21 +1078,31 @@
         .interviews {
           grid-template-columns: 1fr;
         }
-        .nav {
-          gap: 1.1rem;
+        .nav a {
+          padding: 0.4rem 0.55rem;
+          font-size: 0.86rem;
+        }
+        .lightbox-bar {
+          flex-direction: column;
+          align-items: flex-start;
         }
       }
     </style>
   </head>
   <body>
+    <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+
     <!-- ============ HEADER ============ -->
     <header class="header">
       <div class="container header-inner">
-        <a class="logo" href="#inicio">Carlos Daniel <span>(Aubefi)</span></a>
-        <nav class="nav" aria-label="Navegação principal">
-          <a href="#projetos">Projetos</a>
-          <a href="#sobre">Sobre</a>
-          <a href="#contato">Contato</a>
+        <a class="logo" href="#inicio">
+          <span class="logo-dot" aria-hidden="true"></span>
+          Carlos Daniel <span>(Aubefi)</span>
+        </a>
+        <nav class="nav" id="main-nav" aria-label="Navegação principal">
+          <a href="#projetos" data-section="projetos">Projetos</a>
+          <a href="#sobre" data-section="sobre">Sobre</a>
+          <a href="#contato" data-section="contato">Contato</a>
         </nav>
       </div>
     </header>
@@ -735,65 +1110,88 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="inicio">
       <div class="container">
-        <span class="eyebrow">Portfólio UX/UI · Programa Trilhas (SECTI-MA)</span>
-        <h1>Interfaces claras, do problema ao protótipo.</h1>
-        <p class="hero-lead">
+        <span class="eyebrow hero-enter d1">
+          <span class="eyebrow-pulse" aria-hidden="true"></span>
+          Portfólio UX/UI · Programa Trilhas (SECTI-MA)
+        </span>
+        <h1 class="hero-enter d2">
+          Interfaces claras, do <span class="hl">problema ao protótipo.</span>
+        </h1>
+        <p class="hero-lead hero-enter d3">
           Sou <strong>Carlos Daniel (Aubefi)</strong>, programador e desenvolvedor de jogos. Entrei na Trilha de UX/UI
           Design para unir minha base técnica ao design centrado no usuário e criar interfaces mais intuitivas para
           aplicativos e jogos.
         </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#projetos">Ver projetos</a>
+        <div class="hero-actions hero-enter d4">
+          <a class="btn btn-primary" href="#projetos">
+            Ver projetos <span class="ico-arrow right" aria-hidden="true">→</span>
+          </a>
           <a
             class="btn btn-ghost"
             href="https://www.figma.com/proto/3MEspsKqaqZ6R7vr8n6uBT/Cultura-Perto---App?page-id=1%3A2&node-id=33-87&p=f&viewport=160%2C503%2C0.49&t=B7Hm0Alo3as3K3Xt-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=33%3A87"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Protótipo no Figma ↗
+            Protótipo no Figma <span class="ico-arrow diag" aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
     </section>
 
     <!-- ============ VISÃO GERAL DOS PROJETOS ============ -->
-    <section class="section" id="projetos">
+    <section class="section" id="projetos" data-spy="projetos">
       <div class="container">
-        <span class="section-label">Projetos selecionados</span>
-        <h2 class="section-title">Trabalhos desenvolvidos no Trilhas</h2>
-        <p class="section-subtitle">
-          Dois projetos voltados ao cenário cultural de São Luís, apresentando o processo completo — da pesquisa com
-          usuários às decisões de interface e prototipação.
-        </p>
+        <div class="reveal">
+          <span class="section-label">Projetos selecionados</span>
+          <h2 class="section-title">Trabalhos desenvolvidos no Trilhas</h2>
+          <p class="section-subtitle">
+            Dois projetos voltados ao cenário cultural de São Luís, apresentando o processo completo — da pesquisa com
+            usuários às decisões de interface e prototipação.
+          </p>
+        </div>
 
         <div class="projects-grid">
-          <a class="project-card" href="#case-cultura-perto">
-            <span class="project-meta">Case 01 · UI Design &amp; Prototipação no Figma</span>
+          <a class="project-card glow-card reveal" href="#case-cultura-perto">
+            <span class="project-meta">Case 01 · Desafio 03</span>
             <h3>Cultura Perto</h3>
             <p>
-              Reconstrução completa da interface mobile (8 telas) e protótipo navegável para centralizar eventos
-              culturais em São Luís com foco em preço e localização.
+              Reconstrução completa da interface mobile (8 telas) e protótipo navegável no Figma para centralizar
+              eventos culturais em São Luís com foco em preço e localização.
             </p>
-            <span class="project-link">Ler estudo de caso →</span>
+            <div class="card-pills">
+              <span>UI Design</span>
+              <span>8 Telas no Figma</span>
+              <span>Protótipo Navegável</span>
+            </div>
+            <span class="project-link">
+              Ler estudo de caso <span class="arrow" aria-hidden="true">→</span>
+            </span>
           </a>
 
-          <a class="project-card" href="#case-circuito-artesao">
-            <span class="project-meta">Case 02 · Pesquisa UX &amp; Escopo Mobile-First</span>
+          <a class="project-card glow-card reveal" href="#case-circuito-artesao">
+            <span class="project-meta">Case 02 · Desafio 02</span>
             <h3>Circuito Artesão</h3>
             <p>
               Pesquisa qualitativa em dupla (Equipe 28) com artesãos locais para mapear dores na descoberta de feiras e
               propor uma experiência simplificada de candidatura.
             </p>
-            <span class="project-link">Ler estudo de caso →</span>
+            <div class="card-pills">
+              <span>UX Research</span>
+              <span>Personas &amp; HMW</span>
+              <span>Escopo Mobile-First</span>
+            </div>
+            <span class="project-link">
+              Ler estudo de caso <span class="arrow" aria-hidden="true">→</span>
+            </span>
           </a>
         </div>
       </div>
     </section>
 
     <!-- ============ CASE 01: CULTURA PERTO ============ -->
-    <section class="section" id="case-cultura-perto">
+    <section class="section" id="case-cultura-perto" data-spy="projetos">
       <div class="container">
-        <header class="case-header">
+        <header class="case-header reveal">
           <span class="section-label">Case 01 · Desafio 03</span>
           <h2>Cultura Perto</h2>
           <p class="lead">
@@ -818,7 +1216,7 @@
         </header>
 
         <!-- Contexto e Problema -->
-        <div class="case-block two-col">
+        <div class="case-block two-col reveal">
           <div>
             <h3>Contexto e Problema</h3>
             <p>
@@ -846,7 +1244,7 @@
         </div>
 
         <!-- Pesquisa -->
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Pesquisa e Descobertas</h3>
           <div class="prose">
             <p>
@@ -855,30 +1253,30 @@
             </p>
           </div>
           <div class="metrics">
-            <div class="metric">
-              <div class="metric-num">100%</div>
+            <div class="metric glow-card">
+              <div class="metric-num" data-count="100" data-suffix="%">100%</div>
               <p>Já deixaram de ir a um evento cultural por falta de informação clara.</p>
             </div>
-            <div class="metric">
-              <div class="metric-num">90%</div>
+            <div class="metric glow-card">
+              <div class="metric-num" data-count="90" data-suffix="%">90%</div>
               <p>Apontam preço/gratuidade e localização como fatores decisivos.</p>
             </div>
-            <div class="metric">
-              <div class="metric-num">80%</div>
+            <div class="metric glow-card">
+              <div class="metric-num" data-count="80" data-suffix="%">80%</div>
               <p>Usam o Instagram para descoberta, mas relatam informações incompletas.</p>
             </div>
-            <div class="metric">
-              <div class="metric-num">90%</div>
+            <div class="metric glow-card">
+              <div class="metric-num" data-count="90" data-suffix="%">90%</div>
               <p>Afirmaram que usariam o aplicativo para encontrar eventos.</p>
             </div>
           </div>
         </div>
 
         <!-- Personas -->
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Quem são os usuários</h3>
           <div class="personas">
-            <div class="persona">
+            <div class="persona glow-card">
               <h4>Larissa, 21 anos</h4>
               <p class="role">Estudante · São Luís</p>
               <p>
@@ -887,7 +1285,7 @@
               </p>
               <blockquote>“Não encontro a informação a tempo. Quando descubro, já passou ou não sei o preço.”</blockquote>
             </div>
-            <div class="persona">
+            <div class="persona glow-card">
               <h4>Marcos, 32 anos</h4>
               <p class="role">Comércio · Região Metropolitana</p>
               <p>
@@ -900,7 +1298,7 @@
         </div>
 
         <!-- Decisões de Design -->
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Decisões de Design</h3>
           <div class="prose">
             <p>
@@ -948,12 +1346,12 @@
         </div>
 
         <!-- Evolução Visual (Prints Reais) -->
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Processo Visual: Wireframes e Interface Final</h3>
           <div class="prose">
             <p>
               Abaixo está a comparação entre o ponto de partida em baixa fidelidade da equipe e as 8 telas finais que
-              redesenhei e prototipei no Figma. Clique nas imagens para ampliar.
+              redesenhei e prototipei no Figma. Clique nas imagens para ampliar e navegar entre elas.
             </p>
           </div>
 
@@ -961,13 +1359,13 @@
             <figure class="figure-card">
               <div class="figure-top">
                 <strong>Antes — Wireframes iniciais da equipe (7 telas)</strong>
-                <span>Clique para ampliar</span>
+                <span class="zoom-pill">Ampliar ⤢</span>
               </div>
               <div class="figure-media">
                 <img
                   src="cultura-perto-wireframes.png"
                   alt="Wireframes iniciais de baixa fidelidade do Cultura Perto"
-                  data-zoom="Wireframes iniciais do Cultura Perto (baixa fidelidade)"
+                  data-zoom="1/2 · Antes — Wireframes iniciais do Cultura Perto (baixa fidelidade)"
                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 />
                 <div class="img-fallback">Imagem cultura-perto-wireframes.png não encontrada.</div>
@@ -981,13 +1379,13 @@
             <figure class="figure-card">
               <div class="figure-top">
                 <strong>Depois — Interface redesenhada e prototipada no Figma (8 telas)</strong>
-                <span>Clique para ampliar</span>
+                <span class="zoom-pill">Ampliar ⤢</span>
               </div>
               <div class="figure-media">
                 <img
                   src="cultura-perto-interface.png"
                   alt="Interface final em alta fidelidade do Cultura Perto com 8 telas"
-                  data-zoom="Interface final do Cultura Perto — 8 telas criadas e conectadas no Figma por Carlos Daniel (Aubefi)"
+                  data-zoom="2/2 · Depois — Interface final do Cultura Perto (8 telas no Figma por Carlos Daniel)"
                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
                 />
                 <div class="img-fallback">Imagem cultura-perto-interface.png não encontrada.</div>
@@ -999,7 +1397,7 @@
             </figure>
           </div>
 
-          <div class="callout">
+          <div class="callout glow-card">
             <div>
               <strong>Protótipo navegável no Figma</strong>
               <p>Explore as transições entre telas diretamente no protótipo interativo.</p>
@@ -1010,13 +1408,13 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              Abrir no Figma ↗
+              Abrir no Figma <span class="ico-arrow diag" aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
 
         <!-- Escopo e Resultado -->
-        <div class="case-block two-col">
+        <div class="case-block two-col reveal">
           <div>
             <h3>Escopo da Versão 1</h3>
             <ul class="clean-list">
@@ -1037,9 +1435,9 @@
     </section>
 
     <!-- ============ CASE 02: CIRCUITO ARTESÃO ============ -->
-    <section class="section" id="case-circuito-artesao">
+    <section class="section" id="case-circuito-artesao" data-spy="projetos">
       <div class="container">
-        <header class="case-header">
+        <header class="case-header reveal">
           <span class="section-label">Case 02 · Desafio 02</span>
           <h2>Circuito Artesão</h2>
           <p class="lead">
@@ -1063,7 +1461,7 @@
           </div>
         </header>
 
-        <div class="case-block two-col">
+        <div class="case-block two-col reveal">
           <div>
             <h3>Contexto e Problema</h3>
             <p>
@@ -1086,25 +1484,25 @@
           </div>
         </div>
 
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Pesquisa Qualitativa (4 Entrevistas)</h3>
           <div class="interviews">
-            <div class="interview-card">
+            <div class="interview-card glow-card">
               <h4>Cláudia, 42 anos</h4>
               <p class="tag">Biojoias e Miçangas</p>
               <p>Renda principal da família há 4 anos; depende diretamente de feiras de rua e espaços culturais.</p>
             </div>
-            <div class="interview-card">
+            <div class="interview-card glow-card">
               <h4>Marcos, 29 anos</h4>
               <p class="tag">Marcenaria e Cerâmica</p>
               <p>Atua há 2 anos, conciliando peças autorais com serviços autônomos para fechar as contas.</p>
             </div>
-            <div class="interview-card">
+            <div class="interview-card glow-card">
               <h4>D. Socorro, 58 anos</h4>
               <p class="tag">Bordado e Renda</p>
               <p>15 anos de ofício tradicional, pouco acesso digital e dependência de avisos informais.</p>
             </div>
-            <div class="interview-card">
+            <div class="interview-card glow-card">
               <h4>Beatriz, 24 anos</h4>
               <p class="tag">Costura Criativa</p>
               <p>Marca iniciante há 1 ano e meio; busca profissionalização em feiras criativas e se perde em formulários.</p>
@@ -1112,7 +1510,7 @@
           </div>
         </div>
 
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Principais Descobertas</h3>
           <div class="decisions">
             <div class="decision-item">
@@ -1146,10 +1544,10 @@
           </div>
         </div>
 
-        <div class="case-block">
+        <div class="case-block reveal">
           <h3>Personas e Proposta de Solução</h3>
           <div class="personas" style="margin-bottom: 2rem">
-            <div class="persona">
+            <div class="persona glow-card">
               <h4>Cláudia Silveira, 42 anos</h4>
               <p class="role">Biojoias e acessórios artesanais</p>
               <p>
@@ -1157,7 +1555,7 @@
                 descobrir eventos depois que as vagas já encerraram.
               </p>
             </div>
-            <div class="persona">
+            <div class="persona glow-card">
               <h4>Beatriz Lima, 24 anos</h4>
               <p class="role">Costura criativa e estamparia</p>
               <p>
@@ -1193,8 +1591,8 @@
     </section>
 
     <!-- ============ SOBRE ============ -->
-    <section class="section" id="sobre">
-      <div class="container">
+    <section class="section" id="sobre" data-spy="sobre">
+      <div class="container reveal">
         <span class="section-label">Sobre mim</span>
         <h2 class="section-title">Da programação e game dev para o design de interface</h2>
 
@@ -1229,8 +1627,8 @@
     </section>
 
     <!-- ============ CONTATO / FOOTER ============ -->
-    <footer class="footer" id="contato">
-      <div class="container">
+    <footer class="footer" id="contato" data-spy="contato">
+      <div class="container reveal">
         <span class="section-label">Contato</span>
         <h2>Vamos conversar</h2>
         <p class="footer-lead">
@@ -1238,10 +1636,21 @@
         </p>
 
         <div class="footer-links">
-          <a class="btn btn-primary" href="mailto:contact.aubefi@gmail.com">contact.aubefi@gmail.com</a>
-          <a class="btn btn-ghost" href="https://www.linkedin.com/in/carlos-aubefi/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a class="btn btn-ghost" href="https://github.com/Aubefi" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a class="btn btn-ghost" href="https://aubefi.itch.io/" target="_blank" rel="noopener noreferrer">itch.io ↗</a>
+          <a class="btn btn-primary" href="mailto:contact.aubefi@gmail.com">
+            contact.aubefi@gmail.com <span class="ico-arrow diag" aria-hidden="true">↗</span>
+          </a>
+          <button type="button" class="btn btn-ghost" id="copy-email" data-email="contact.aubefi@gmail.com">
+            Copiar e-mail
+          </button>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/carlos-aubefi/" target="_blank" rel="noopener noreferrer">
+            LinkedIn <span class="ico-arrow diag" aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/Aubefi" target="_blank" rel="noopener noreferrer">
+            GitHub <span class="ico-arrow diag" aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-ghost" href="https://aubefi.itch.io/" target="_blank" rel="noopener noreferrer">
+            itch.io <span class="ico-arrow diag" aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <div class="footer-copy">
@@ -1256,40 +1665,198 @@
       <div class="lightbox-content">
         <div class="lightbox-bar">
           <span id="lb-caption"></span>
-          <button type="button" class="lightbox-close" id="lb-close">Fechar</button>
+          <div class="lightbox-controls">
+            <button type="button" class="lb-btn" id="lb-prev" aria-label="Imagem anterior">← Anterior</button>
+            <button type="button" class="lb-btn" id="lb-next" aria-label="Próxima imagem">Próxima →</button>
+            <button type="button" class="lb-btn" id="lb-close">Fechar</button>
+          </div>
         </div>
         <img id="lb-img" src="" alt="" />
       </div>
     </div>
 
+    <!-- ============ TOAST & BACK TO TOP ============ -->
+    <div class="toast" id="toast" role="status" aria-live="polite">E-mail copiado para a área de transferência ✓</div>
+    <button type="button" class="to-top" id="to-top" aria-label="Voltar ao topo">↑</button>
+
     <script>
       (function () {
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // 1. Scroll progress bar + back-to-top visibility
+        var progressBar = document.getElementById("progress-bar");
+        var toTopBtn = document.getElementById("to-top");
+        var ticking = false;
+
+        function onScroll() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            var scrollTop = window.scrollY || document.documentElement.scrollTop;
+            var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            var ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+            progressBar.style.transform = "scaleX(" + ratio + ")";
+            toTopBtn.classList.toggle("visible", scrollTop > 520);
+            ticking = false;
+          });
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        toTopBtn.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        });
+
+        // 2. Subtle cursor spotlight on .glow-card
+        if (!reducedMotion && window.matchMedia("(hover: hover)").matches) {
+          document.querySelectorAll(".glow-card").forEach(function (card) {
+            card.addEventListener("pointermove", function (e) {
+              var rect = card.getBoundingClientRect();
+              card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+              card.style.setProperty("--my", (e.clientY - rect.top) + "px");
+            });
+          });
+        }
+
+        // 3. Scroll reveal (com rede de segurança)
+        var reveals = document.querySelectorAll(".reveal");
+        if ("IntersectionObserver" in window && !reducedMotion) {
+          var revealIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.remove("pending");
+                revealIO.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+
+          reveals.forEach(function (el) {
+            if (el.getBoundingClientRect().top > window.innerHeight * 0.9) {
+              el.classList.add("pending");
+              revealIO.observe(el);
+            }
+          });
+
+          setTimeout(function () {
+            reveals.forEach(function (el) { el.classList.remove("pending"); });
+          }, 2600);
+        }
+
+        // 4. Animated metric counters (roda uma vez ao entrar na tela)
+        var counters = document.querySelectorAll("[data-count]");
+        if ("IntersectionObserver" in window && !reducedMotion && counters.length) {
+          var countIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var el = entry.target;
+              countIO.unobserve(el);
+              var target = parseInt(el.getAttribute("data-count"), 10);
+              var suffix = el.getAttribute("data-suffix") || "";
+              var duration = 680;
+              var start = performance.now();
+
+              function step(now) {
+                var p = Math.min(1, (now - start) / duration);
+                var eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(target * eased) + suffix;
+                if (p < 1) requestAnimationFrame(step);
+              }
+              requestAnimationFrame(step);
+            });
+          }, { threshold: 0.45 });
+
+          counters.forEach(function (c) { countIO.observe(c); });
+        }
+
+        // 5. Scroll-spy no cabeçalho
+        var navLinks = document.querySelectorAll("#main-nav a[data-section]");
+        var spyTargets = document.querySelectorAll("[data-spy]");
+        if ("IntersectionObserver" in window) {
+          var spyIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                var key = entry.target.getAttribute("data-spy");
+                navLinks.forEach(function (link) {
+                  link.classList.toggle("active", link.getAttribute("data-section") === key);
+                });
+              }
+            });
+          }, { rootMargin: "-30% 0px -55% 0px" });
+          spyTargets.forEach(function (el) { spyIO.observe(el); });
+        }
+
+        // 6. Lightbox com navegação entre prints (clique + setas do teclado)
+        var zoomImgs = Array.prototype.slice.call(document.querySelectorAll("[data-zoom]"));
         var lb = document.getElementById("lightbox");
         var lbImg = document.getElementById("lb-img");
         var lbCaption = document.getElementById("lb-caption");
         var lbClose = document.getElementById("lb-close");
+        var lbPrev = document.getElementById("lb-prev");
+        var lbNext = document.getElementById("lb-next");
+        var currentIdx = 0;
 
-        function closeLb() {
-          lb.classList.remove("open");
-          lbImg.src = "";
+        function showLightbox(idx) {
+          if (!zoomImgs.length) return;
+          currentIdx = (idx + zoomImgs.length) % zoomImgs.length;
+          var target = zoomImgs[currentIdx];
+          lbImg.src = target.src;
+          lbImg.alt = target.alt;
+          lbCaption.textContent = target.getAttribute("data-zoom") || target.alt;
+          lb.classList.add("open");
+          document.body.style.overflow = "hidden";
         }
 
-        document.querySelectorAll("[data-zoom]").forEach(function (img) {
-          img.addEventListener("click", function () {
-            lbImg.src = img.src;
-            lbImg.alt = img.alt;
-            lbCaption.textContent = img.getAttribute("data-zoom") || img.alt;
-            lb.classList.add("open");
-          });
+        function closeLightbox() {
+          lb.classList.remove("open");
+          document.body.style.overflow = "";
+        }
+
+        zoomImgs.forEach(function (img, idx) {
+          img.addEventListener("click", function () { showLightbox(idx); });
         });
 
-        lbClose.addEventListener("click", closeLb);
-        lb.addEventListener("click", function (e) {
-          if (e.target === lb) closeLb();
-        });
+        lbPrev.addEventListener("click", function () { showLightbox(currentIdx - 1); });
+        lbNext.addEventListener("click", function () { showLightbox(currentIdx + 1); });
+        lbClose.addEventListener("click", closeLightbox);
+        lb.addEventListener("click", function (e) { if (e.target === lb) closeLightbox(); });
+
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && lb.classList.contains("open")) closeLb();
+          if (!lb.classList.contains("open")) return;
+          if (e.key === "Escape") closeLightbox();
+          if (e.key === "ArrowLeft") showLightbox(currentIdx - 1);
+          if (e.key === "ArrowRight") showLightbox(currentIdx + 1);
         });
+
+        // 7. Copiar e-mail com feedback em toast
+        var copyBtn = document.getElementById("copy-email");
+        var toast = document.getElementById("toast");
+        var toastTimer = null;
+
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.classList.remove("show");
+          }, 2400);
+        }
+
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            var email = copyBtn.getAttribute("data-email");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(email).then(function () {
+                copyBtn.textContent = "Copiado ✓";
+                showToast("E-mail copiado: " + email);
+                setTimeout(function () { copyBtn.textContent = "Copiar e-mail"; }, 2200);
+              }).catch(function () {
+                showToast("E-mail: " + email);
+              });
+            } else {
+              showToast("E-mail: " + email);
+            }
+          });
+        }
       })();
     </script>
   </body>
